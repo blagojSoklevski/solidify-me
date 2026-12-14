@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - TTY-only CLI startup banner (`SOLIDIFY_NO_BANNER=1` / `NO_COLOR` / `CI` disable it)
-- README assets: local SVG badges, gradient `banner.svg`, animated `demo.gif` terminal walkthrough
+- README assets: gradient `banner.svg`, animated `demo.gif` terminal walkthrough
 - Bundled Solid 2.0 template with `@solidify-me/cli` (`init-target` works from the published package layout)
 - `fixtures/react-counter` + golden-path tests (scan → dry-run migrate → trap rules)
 - Root ESLint flat config; `npm run lint` works in CI
@@ -19,8 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- README above-the-fold: shorter pitch, Quick Start first, live GitHub Actions + shields.io badges
 - Softened marketing language: ordered + verified harness (alpha), not “deterministic migration”
-- README Quick Start with real clone URL and fixture walkthrough
 - `--llm dry-run` skips the `tsc`/ESLint verify gate (stubs are plumbing-only)
 
 ## [0.1.0] - 2026-12-14

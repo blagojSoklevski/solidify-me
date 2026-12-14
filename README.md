@@ -1,13 +1,13 @@
 # solidify-me
 
-[![CI](./docs/assets/badge-ci.svg)](https://github.com/blagojSoklevski/solidify-me/actions/workflows/ci.yml)
-[![License: MIT](./docs/assets/badge-license.svg)](./LICENSE)
-[![status: alpha](./docs/assets/badge-alpha.svg)](./CHANGELOG.md)
-[![node >=20](./docs/assets/badge-node.svg)](./package.json)
+[![CI](https://github.com/blagojSoklevski/solidify-me/actions/workflows/ci.yml/badge.svg)](https://github.com/blagojSoklevski/solidify-me/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](./CHANGELOG.md)
+[![node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](./package.json)
 
-**Alpha.** Ordered + verified harness for migrating **React + TypeScript + Vite** UIs to **Solid 2.0** — CLI + MCP — not a one-shot “deterministic rewriter.”
+**Alpha.** Ordered + verified harness for migrating **React + TypeScript + Vite** UIs to **Solid 2.0** — CLI + MCP.
 
-Passive prompts and regex codemods routinely emit Solid 1.x APIs or break fine-grained reactivity. `solidify-me` constrains the model with AST-ordered context, Solid 2.0 rules (plus official skill files from the target when present), and a self-healing verify loop. The LLM step is still generative; the **ordering and gates** are what make the process reliable.
+AST-ordered migration + Solid 2.0 rules + a self-healing verify loop. The LLM is still generative; the **ordering and gates** make it reliable.
 
 <p align="center">
   <img src="./docs/assets/banner.svg" alt="solidify-me cyan-to-green ASCII banner" width="920" />
@@ -19,36 +19,23 @@ Passive prompts and regex codemods routinely emit Solid 1.x APIs or break fine-g
 
 ---
 
-## Why it exists
-
-| Approach | Failure mode | solidify-me |
-|----------|--------------|-------------|
-| Prompt-only skills | Hallucinates `solid-js/web`, `onMount`, `createResource` | Built-in Solid 2.0 rules + skill files from `node_modules` |
-| Regex codemods | Misses graph order; parents migrate before children | Bottom-up `ts-morph` topological migration |
-| One-shot LLM edits | Silent type/reactivity regressions | `tsc` → ESLint `v2-strict` → `/__solid/diagnostics` → retry with fix guides |
-
----
-
 ## Quick Start
+
+Clone + build (npm packages planned for `0.1.x`; this is the supported path today):
 
 ```bash
 git clone https://github.com/blagojSoklevski/solidify-me.git
 cd solidify-me
-npm install
-npm run build
-npm test
+npm install && npm run build
+npm run solidify-me -- --help
 ```
 
-Scan the included fixture (leaf → parent):
+Scan the included fixture (leaf → parent), then dry-run migrate (no API key):
 
 ```bash
 npm run solidify-me -- scan ./fixtures/react-counter
 # Button.tsx (depth 0) → App.tsx (depth 1)
-```
 
-Scaffold a Solid 2.0 target and dry-run the migrate loop (no API key):
-
-```bash
 npm run solidify-me -- init-target ./tmp-solid-app
 npm run solidify-me -- migrate \
   --from ./fixtures/react-counter \
@@ -57,17 +44,17 @@ npm run solidify-me -- migrate \
   --max-retries 1
 ```
 
-> **Dry-run** writes stubs and skips the `tsc`/ESLint verify gate so you can exercise scan → write plumbing without an LLM. For a real migration, use `--llm auto` with `ANTHROPIC_API_KEY` or the Claude Code CLI.
+> **Dry-run** writes stubs and skips the `tsc`/ESLint verify gate. For a real migration: `--llm auto` with `ANTHROPIC_API_KEY` or the Claude Code CLI.
 
-### Install (from this repo)
+---
 
-```bash
-npm run solidify-me -- --help
-# or, after build:
-node ./packages/cli/dist/index.js scan ./fixtures/react-counter
-```
+## Why it exists
 
-Published npm packages (`npx @solidify-me/cli`, etc.) are planned once `0.1.x` is cut; until then, clone + build is the supported path.
+| Approach | Failure mode | solidify-me |
+|----------|--------------|-------------|
+| Prompt-only skills | Hallucinates `solid-js/web`, `onMount`, `createResource` | Built-in Solid 2.0 rules + skill files from `node_modules` |
+| Regex codemods | Misses graph order; parents migrate before children | Bottom-up `ts-morph` topological migration |
+| One-shot LLM edits | Silent type/reactivity regressions | `tsc` → ESLint `v2-strict` → `/__solid/diagnostics` → retry with fix guides |
 
 ---
 
