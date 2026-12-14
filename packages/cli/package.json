@@ -1,7 +1,7 @@
 {
   "name": "@solidify-me/cli",
   "version": "0.1.0",
-  "description": "CLI for migrating React + TypeScript + Vite UIs to Solid 2.0",
+  "description": "CLI for ordered + verified React → Solid 2.0 migration (alpha)",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -16,11 +16,32 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "templates"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blagojSoklevski/solidify-me.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/blagojSoklevski/solidify-me#readme",
+  "bugs": {
+    "url": "https://github.com/blagojSoklevski/solidify-me/issues"
+  },
+  "keywords": [
+    "solid",
+    "solidjs",
+    "solid-2",
+    "react",
+    "migration",
+    "cli",
+    "typescript",
+    "vite"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "clean": "rm -rf dist *.tsbuildinfo",
+    "sync-template": "node ./scripts/sync-template.mjs",
+    "build": "npm run sync-template && tsc -p tsconfig.json",
+    "clean": "rm -rf dist templates *.tsbuildinfo",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -32,5 +53,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

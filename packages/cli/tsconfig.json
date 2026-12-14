@@ -6,6 +6,6 @@
     "composite": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["dist"],
+  "exclude": ["src/**/*.test.ts", "dist"],
   "references": [{ "path": "../core" }]
 }

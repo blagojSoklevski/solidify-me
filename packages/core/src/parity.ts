@@ -182,7 +182,6 @@ function joinUrl(base: string, pagePath: string): string {
 async function serializeDom(page: PlaywrightPage): Promise<string> {
   // Browser-side function: typed loosely so Node libs do not need DOM.
   return page.evaluate((() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const doc = (globalThis as any).document;
     const walk = (el: { tagName: string; attributes: Iterable<{ name: string; value: string }>; children: Iterable<unknown>; getAttribute?: (n: string) => string | null }, depth: number): string => {
       if (depth > 20) return "";
@@ -211,9 +210,7 @@ async function compareStyles(
   solidPage: PlaywrightPage,
 ): Promise<StyleMismatch[]> {
   const selectors = await reactPage.evaluate((() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const doc = (globalThis as any).document;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const CSSEscape = (globalThis as any).CSS?.escape ?? ((s: string) => s);
     const out: string[] = [];
     doc.body
@@ -254,7 +251,6 @@ async function getComputed(
 ): Promise<Record<string, string> | null> {
   return page.evaluate(
     ((arg: { selector: string; props: string[] }) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const g = globalThis as any;
       const el = g.document.querySelector(arg.selector);
       if (!el) return null;

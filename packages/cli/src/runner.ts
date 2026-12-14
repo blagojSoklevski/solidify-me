@@ -16,6 +16,8 @@ export interface MigrateOptions {
   /** Prefer Anthropic SDK if ANTHROPIC_API_KEY is set; else try `claude -p`. */
   llmMode?: "auto" | "anthropic" | "claude-cli" | "dry-run";
   skipRuntime?: boolean;
+  /** Skip tsc/eslint/trap verify (implied for dry-run stubs). */
+  skipVerify?: boolean;
   runtimeBaseUrl?: string;
 }
 
@@ -54,7 +56,7 @@ export function buildMigrationSystemPrompt(
       ? `\n\n## Already-migrated child component prop interfaces\nUse these Solid 2.0 types when importing children:\n\n${migratedChildTypes.join("\n\n")}`
       : "";
 
-  return `You are solidify-me, a deterministic React → Solid 2.0 migrator.
+  return `You are solidify-me, an ordered + verified React → Solid 2.0 migrator.
 Return ONLY the complete migrated TypeScript/TSX source file. No markdown fences, no commentary.
 
 ${rules.combined}
@@ -230,6 +232,10 @@ export async function runMigration(
   const from = path.resolve(options.from);
   const to = path.resolve(options.to);
   const llm = resolveLlmProvider(options.llmMode);
+  // Dry-run stubs are not meant to typecheck; skip the verify gate unless overridden.
+  const skipVerify =
+    options.skipVerify === true ||
+    (options.llmMode === "dry-run" && options.skipVerify !== false);
 
   const scan = scanReactTree(from);
   const manifestPath = path.join(to, ".solidify-manifest.json");
@@ -274,6 +280,13 @@ export async function runMigration(
         const raw = await llm.complete({ system, user });
         const migrated = stripCodeFences(raw);
         fs.writeFileSync(targetAbs, migrated, "utf8");
+
+        if (skipVerify) {
+          ok = true;
+          const types = extractExportedTypes(migrated);
+          if (types) migratedChildTypes.push(`// from ${targetRel}\n${types}`);
+          break;
+        }
 
         lastVerify = await verifySolidProject(to, {
           file: targetRel,

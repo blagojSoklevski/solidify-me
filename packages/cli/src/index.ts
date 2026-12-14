@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import {
   formatMigrationTable,
@@ -11,47 +10,28 @@ import {
   toManifest,
   verifySolidProject,
 } from "@solidify-me/core";
+import { CLI_TAGLINE, CLI_VERSION, printBannerIfTty } from "./banner.js";
 import { runMigration } from "./runner.js";
+import { copyDirSync, resolveTemplateDir } from "./template.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-/** Resolve the solid2-vite-tailwind template directory from package layout. */
-function resolveTemplateDir(): string {
-  const candidates = [
-    path.resolve(__dirname, "../../../templates/solid2-vite-tailwind"),
-    path.resolve(__dirname, "../../templates/solid2-vite-tailwind"),
-    path.resolve(process.cwd(), "templates/solid2-vite-tailwind"),
-  ];
-  for (const c of candidates) {
-    if (fs.existsSync(c)) return c;
-  }
-  throw new Error(
-    "Could not find templates/solid2-vite-tailwind. Run from the solidify-me monorepo or install the package correctly.",
-  );
+/** True when argv is a human help/version request (still show banner on TTY). */
+function shouldShowBanner(argv: string[]): boolean {
+  // Never decorate JSON-only / machine modes that pollute stdout consumers
+  if (argv.includes("--json") || argv.includes("-j")) return false;
+  return true;
 }
 
-function copyDirSync(src: string, dest: string): void {
-  fs.mkdirSync(dest, { recursive: true });
-  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-    const from = path.join(src, entry.name);
-    const to = path.join(dest, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === "node_modules") continue;
-      copyDirSync(from, to);
-    } else {
-      fs.copyFileSync(from, to);
-    }
-  }
+const argv = process.argv.slice(2);
+if (shouldShowBanner(argv)) {
+  printBannerIfTty();
 }
 
 const program = new Command();
 
 program
   .name("solidify-me")
-  .description(
-    "Deterministic AI harness for migrating React + TypeScript + Vite UIs to Solid 2.0",
-  )
-  .version("0.1.0");
+  .description(CLI_TAGLINE)
+  .version(CLI_VERSION);
 
 program
   .command("scan")

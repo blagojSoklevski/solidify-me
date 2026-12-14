@@ -1,7 +1,7 @@
 {
   "name": "@solidify-me/mcp",
   "version": "0.1.0",
-  "description": "MCP server for Solid 2.0 migration (stdio + Streamable HTTP)",
+  "description": "MCP server for Solid 2.0 migration (stdio + Streamable HTTP) — alpha",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -17,6 +17,24 @@
   },
   "files": [
     "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blagojSoklevski/solidify-me.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/blagojSoklevski/solidify-me#readme",
+  "bugs": {
+    "url": "https://github.com/blagojSoklevski/solidify-me/issues"
+  },
+  "keywords": [
+    "solid",
+    "solidjs",
+    "mcp",
+    "model-context-protocol",
+    "migration",
+    "cursor",
+    "claude"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -37,5 +55,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
