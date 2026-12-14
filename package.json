@@ -1,0 +1,31 @@
+{
+  "name": "solidify-me",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic AI agent harness and MCP server for migrating React + TypeScript + Vite UIs to Solid 2.0",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "bin": {
+    "solidify-me": "./packages/cli/dist/index.js"
+  },
+  "scripts": {
+    "build": "npm run build -w @solidify-me/core && npm run build -w @solidify-me/cli && npm run build -w @solidify-me/mcp",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b",
+    "lint": "eslint packages --ext .ts",
+    "clean": "npm run clean --workspaces --if-present",
+    "solidify-me": "node ./packages/cli/dist/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
