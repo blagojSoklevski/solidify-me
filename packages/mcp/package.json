@@ -1,9 +1,12 @@
 {
   "name": "@solidify-me/mcp",
   "version": "0.1.0",
-  "description": "MCP server for Solid 2.0 migration (Phase 3 stub)",
+  "description": "MCP server for Solid 2.0 migration (stdio + Streamable HTTP)",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "solidify-me-mcp": "./dist/index.js"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -18,12 +21,18 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "clean": "rm -rf dist *.tsbuildinfo",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node ./dist/index.js",
+    "start:http": "node ./dist/index.js --http"
   },
   "dependencies": {
-    "@solidify-me/core": "*"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@solidify-me/core": "*",
+    "express": "^5.2.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/express": "^5.0.3",
     "typescript": "^5.8.2"
   },
   "engines": {

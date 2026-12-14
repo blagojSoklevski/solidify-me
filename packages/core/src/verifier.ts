@@ -76,7 +76,7 @@ function runCommand(
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd,
-      shell: true,
+      shell: false,
       env: process.env,
     });
 
@@ -375,13 +375,18 @@ export async function verifySolidProject(
 
   if (!options.skipTsc) {
     const tscArgs = ["--noEmit", "--pretty", "false"];
-    if (options.file) {
-      // Prefer project mode; file filter via incremental is limited — still run full tsc
-    }
     const tsc = await runCommand("npx", ["tsc", ...tscArgs], absolute, timeoutMs);
     stdout += tsc.stdout;
     stderr += tsc.stderr;
     tscErrors.push(...parseTscOutput(tsc.stdout + "\n" + tsc.stderr));
+    // Fail closed: non-zero exit with no parseable diagnostics is still a failure
+    if (tsc.code !== 0 && tscErrors.length === 0) {
+      tscErrors.push({
+        code: "TSC_FAILED",
+        message: `tsc exited with code ${tsc.code}`,
+        raw: `${tsc.stdout}\n${tsc.stderr}`.trim().slice(0, 4000),
+      });
+    }
   }
 
   if (!options.skipEslint) {
@@ -398,6 +403,16 @@ export async function verifySolidProject(
     const jsonStart = eslint.stdout.indexOf("[");
     if (jsonStart >= 0) {
       eslintErrors.push(...parseEslintJson(eslint.stdout.slice(jsonStart)));
+    }
+    if (eslint.code !== 0 && eslintErrors.length === 0) {
+      eslintErrors.push({
+        filePath: absolute,
+        line: 0,
+        column: 0,
+        ruleId: "eslint-failed",
+        severity: 2,
+        message: `eslint exited with code ${eslint.code}: ${eslint.stderr.slice(0, 500)}`,
+      });
     }
   }
 

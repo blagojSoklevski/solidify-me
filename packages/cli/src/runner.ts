@@ -174,7 +174,7 @@ function createClaudeCliProvider(): LlmProvider {
         const prompt = `${req.system}\n\n---\n\n${req.user}`;
         const child = spawn("claude", ["-p", prompt], {
           env: process.env,
-          shell: true,
+          shell: false,
         });
         let stdout = "";
         let stderr = "";
